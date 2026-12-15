@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>Sniff 검수</title>
+<style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#6b6b6b;padding:24px;text-align:center}</style>
+</head>
+<body>
+<p id="m">불러오는 중…</p>
+<script>
+(function () {
+  var m = document.getElementById('m');
+  var say = function (t) { m.textContent = t; };
+  var k = (new URLSearchParams(location.search).get('k') || location.hash.slice(1) || '').trim();
+  if (!k) { say('주소가 잘렸습니다 — 받은 링크를 끝까지 복사해서 열어 주세요.'); return; }
+  if (!(window.crypto && crypto.subtle)) { say('이 브라우저에서는 열 수 없습니다 — 사파리나 크롬으로 열어 주세요.'); return; }
+  var b = function (s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); };
+  fetch('d.bin', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(function (ab) {
+    var u = new Uint8Array(ab);
+    return crypto.subtle.importKey('raw', b(k), 'AES-GCM', false, ['decrypt']).then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12)); });
+  }).then(function (pt) {
+    var html = new TextDecoder().decode(pt);
+    document.open(); document.write(html); document.close();
+  }).catch(function () { say('열지 못했습니다 — 링크가 끝까지 맞는지 확인해 주세요.'); });
+})();
+</script>
+</body>
+</html>
